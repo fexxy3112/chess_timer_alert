@@ -55,7 +55,7 @@ Tests cover validation, parsing, thresholds, rearming, settings migration, contr
 
 To regenerate CSS, install/use Dart Sass and run `npm run build:css`. On Windows with blocked PowerShell npm shims use `npm.cmd` and `sass.cmd`.
 
-On Windows, run `npm.cmd run package` to produce `dist/chess-timer-alert-1.3.2.zip` using `scripts/package.ps1`. The package contains only extension runtime files and the icon font with its license; it does not overwrite the existing root ZIP/XPI. It is unsigned and must be signed through Mozilla for normal Firefox distribution.
+On Windows, run `npm.cmd run package` to produce `dist/chess-timer-alert-1.3.1.zip` using `scripts/package.ps1`. The package contains only extension runtime files and the icon font with its license; it does not overwrite the existing root ZIP/XPI. It is unsigned and must be signed through Mozilla for normal Firefox distribution.
 
 ## Live Firefox release checklist
 
