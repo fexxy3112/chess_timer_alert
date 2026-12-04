@@ -2,12 +2,38 @@
     "use strict";
     const visible = element => element && element.getClientRects().length > 0;
     const queryVisible = (root, selector) => Array.from(root.querySelectorAll(selector)).find(visible);
+    const normalizeUsername = value => (value || "").trim().toLowerCase();
+    const CHESS_USERNAME = '[data-test-element="user-tagline-username"], [data-user-block-part="username"], .user-username-component, .cc-user-username-component';
     function usernameFromLink(link, location) {
         if (!link) return "";
         try {
-            const path = new URL(link.getAttribute("href"), location.href).pathname;
-            return decodeURIComponent(path.match(/\/(?:@|member)\/([^/]+)/i)?.[1] || "").toLowerCase();
+            const url = new URL(link.getAttribute("href"), location.href);
+            if (url.hostname !== location.hostname) return "";
+            return normalizeUsername(decodeURIComponent(url.pathname.match(/\/(?:@|member)\/([^/]+)/i)?.[1] || ""));
         } catch (_) { return ""; }
+    }
+    function profileUsername(element, location) {
+        if (!element) return "";
+        for (const link of [element, ...element.querySelectorAll('a[href]')]) {
+            const username = usernameFromLink(link, location);
+            if (username) return username;
+        }
+        return "";
+    }
+    function accountUsername(document, location, lichess) {
+        if (lichess) {
+            const tag = document.querySelector("#user_tag");
+            return profileUsername(tag, location) || normalizeUsername(tag?.getAttribute("data-username") || tag?.textContent);
+        }
+        // Profile menus can be hidden, and the navigation marker can be a wrapper
+        // rather than the profile link itself. Never infer identity from board position.
+        const profiles = document.querySelectorAll('[data-test-element="user-menu-profile"], #navigation-profile, #sidebar-main-menu [data-interaction="profile"], #sidebar-main-menu [data-pin="profile"], #sidebar-main-menu [data-user-activity-key="profile"]');
+        for (const profile of profiles) {
+            const username = profileUsername(profile, location) || normalizeUsername(profile.getAttribute("data-username")) ||
+                normalizeUsername(profile.querySelector(CHESS_USERNAME)?.textContent);
+            if (username) return username;
+        }
+        return "";
     }
     function clockColor(clock, site) {
         if (clock.classList.contains(site === "lichess" ? "rclock-white" : "clock-white")) return "white";
@@ -25,19 +51,19 @@
         const clocks = ["top", "bottom"].map(position => {
             const clock = queryVisible(root, lichess ? `.rclock-${position}` : `.clock-${position}`);
             if (!clock) return null;
-            const userRoot = queryVisible(document, lichess ? `.ruser-${position}` : `#player-${position}, .player-${position}`);
-            const link = userRoot?.querySelector(lichess ? 'a[href^="/@/"]' : 'a[href*="/member/"]');
-            return { clock, position, color: clockColor(clock, site), user: usernameFromLink(link, location) };
+            const userRoot = queryVisible(root, lichess ? `.ruser-${position}` : `#player-${position}, .player-${position}`);
+            // Chess.com now renders usernames as role=button elements without href.
+            const user = profileUsername(userRoot, location) || (!lichess &&
+                normalizeUsername(userRoot?.querySelector(CHESS_USERNAME)?.textContent)) || "";
+            return { clock, position, color: clockColor(clock, site), user };
         }).filter(Boolean);
         if (clocks.length !== 2) return { state: "missing", message: "Game clocks not detected. The site layout may have changed." };
-        const account = settings.username.toLowerCase() || (lichess ?
-            document.querySelector("#user_tag")?.textContent.trim().toLowerCase() :
-            usernameFromLink(document.querySelector('a[data-test-element="user-menu-profile"], #navigation-profile'), location));
+        const account = normalizeUsername(settings.username) || accountUsername(document, location, lichess);
         const selected = settings.clockColor === "auto" ? clocks.find(c => account && c.user === account) :
             clocks.find(c => c.color === settings.clockColor);
         if (!selected) return { state: "identity", message: "Your clock is not identified. Enter your username or select your color in settings." };
         const ended = !!queryVisible(document, lichess ? ".round__app .result-wrap" :
-            ".game-over-modal, .game-over-component, [data-game-status='finished']");
+            ".game-over-modal, .game-over-modal-shell-container, .game-over-component, [data-game-status='finished']");
         const runningClass = lichess ? "running" : "clock-player-turn";
         const active = clocks.some(c => c.clock.classList.contains(runningClass));
         const timeNode = selected.clock.querySelector(lichess ? ".time" : ".clock-time-monospace, .clock-time, [data-test-element='clock-time']");
@@ -50,7 +76,7 @@
         // Lichess obfuscates move tag names; navigation ply attributes are more stable.
         const moves = lichess ? Math.max(0, ...Array.from(root.querySelectorAll("[data-ply]"),
             element => Number(element.getAttribute("data-ply")) || 0)) :
-            document.querySelectorAll(".vertical-move-list .node").length;
+            document.querySelectorAll(".vertical-move-list .node, .move-list-row .main-line-ply").length;
         return { key, seconds, ended, active, times, moves, running: selected.clock.classList.contains(runningClass),
             state: ended ? "ended" : seconds === null ? "format" : "ready",
             message: ended ? "Game finished." : seconds === null ? "Unsupported clock format (including verbal accessibility clocks)." :

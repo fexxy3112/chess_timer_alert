@@ -1,6 +1,6 @@
 # Chess Timer Alert
 
-Firefox extension that plays configurable low-time warnings on Chess.com and Lichess. Version 1.3.1 starts repeated sounds 100 ms apart, allowing them to overlap. Version 1.3.0 added saved, editable presets to the Quiet Mint popup. The extension requires no background service or runtime dependencies.
+Firefox extension that plays configurable low-time warnings on Chess.com and Lichess. Version 1.3.2 fixes automatic username detection for the current Chess.com player and signed-in navigation layouts, plus game-end detection and move counting. Version 1.3.1 starts repeated sounds 100 ms apart, allowing them to overlap. Version 1.3.0 added saved, editable presets to the Quiet Mint popup. The extension requires no background service or runtime dependencies.
 
 The light Quiet Mint interface uses locally bundled Google Material Symbols Outlined icons (Apache 2.0; see `popup/fonts/`). No icon is drawn specifically for the popup, and Google Fonts is not contacted at runtime. **Clock & player** opens a separate settings view; Back and Escape preserve unsaved changes, while **Save changes** applies all fields. The master switch also requires saving. An empty state, save feedback and clock status make the current configuration visible.
 
@@ -55,7 +55,7 @@ Tests cover validation, parsing, thresholds, rearming, settings migration, contr
 
 To regenerate CSS, install/use Dart Sass and run `npm run build:css`. On Windows with blocked PowerShell npm shims use `npm.cmd` and `sass.cmd`.
 
-On Windows, run `npm.cmd run package` to produce `dist/chess-timer-alert-1.3.1.zip` using `scripts/package.ps1`. The package contains only extension runtime files and the icon font with its license; it does not overwrite the existing root ZIP/XPI. It is unsigned and must be signed through Mozilla for normal Firefox distribution.
+On Windows, run `npm.cmd run package` to produce `dist/chess-timer-alert-1.3.2.zip` using `scripts/package.ps1`. The package contains only extension runtime files and the icon font with its license; it does not overwrite the existing root ZIP/XPI. It is unsigned and must be signed through Mozilla for normal Firefox distribution.
 
 ## Live Firefox release checklist
 

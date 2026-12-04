@@ -18,7 +18,7 @@ test('browser DOM fixtures for Chess.com and Lichess', { skip: !chrome && 'Set C
             '--dump-dom', pathToFileURL(path.join(__dirname, 'browser.html')).href], { encoding: 'utf8', timeout: 25000 });
         assert.ifError(run.error);
         assert.equal(run.status, 0, run.stderr);
-        assert.match(run.stdout, /<pre id="result">PASS 9 DOM checks<\/pre>/, run.stdout + run.stderr);
+        assert.match(run.stdout, /<pre id="result">PASS 24 DOM checks<\/pre>/, run.stdout + run.stderr);
     } finally {
         // Only the fresh, explicitly named temporary profile belongs to this test.
         const resolved = path.resolve(profile);
@@ -31,7 +31,7 @@ test('browser DOM fixtures for Chess.com and Lichess', { skip: !chrome && 'Set C
 
 const firefox = process.env.FIREFOX_PATH || 'C:/Program Files/Mozilla Firefox/firefox.exe';
 for (const page of [
-    { name: 'site DOM', url: '/tests/browser.html', result: 'PASS 9 DOM checks' },
+    { name: 'site DOM', url: '/tests/browser.html', result: 'PASS 24 DOM checks' },
     { name: 'popup', url: '/popup/popup.html', result: 'PASS 20 popup checks' },
     { name: 'preset lifecycle and overflow', url: '/popup/popup.html?presets=1', result: /^PASS \d+ preset checks$/, script: 'presets-fixtures', size: '390,400' },
     { name: 'Quiet Mint alerts layout', url: '/popup/popup.html?layout=alerts', result: 'PASS Quiet Mint layout', layout: 'alerts' },
